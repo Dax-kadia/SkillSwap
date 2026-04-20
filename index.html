@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillSwap</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI';
+}
+
+body {
+  background: linear-gradient(135deg, #4f46e5, #0f172a);
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  padding: 20px;
+  font-size: 28px;
+  font-weight: bold;
+  animation: fadeDown 1s ease;
+}
+
+@keyframes fadeDown {
+  from {opacity:0; transform: translateY(-20px);}
+  to {opacity:1;}
+}
+
+/* Container */
+.container {
+  margin-top: 20px;
+}
+
+/* Glass cards */
+.glass {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  margin: 20px auto;
+  width: 340px;
+  border-radius: 15px;
+  backdrop-filter: blur(12px);
+  transition: 0.3s;
+}
+
+.glass:hover {
+  transform: translateY(-5px) scale(1.02);
+}
+
+/* Inputs */
+input, select {
+  padding: 10px;
+  margin: 8px;
+  border-radius: 8px;
+  border: none;
+  width: 80%;
+}
+
+/* Buttons */
+button {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(45deg, #22c55e, #4ade80);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 10px #22c55e;
+}
+
+/* Skill cards */
+.card {
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  margin: 10px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeUp 0.5s ease;
+}
+
+@keyframes fadeUp {
+  from {opacity:0; transform: translateY(10px);}
+  to {opacity:1;}
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #22c55e;
+  padding: 12px 20px;
+  border-radius: 10px;
+  animation: fadeUp 0.5s ease;
+}
+
+/* Stats */
+.stats {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #cbd5f5;
+}
+
+.delete-btn {
+  background: red;
+  margin-left: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🔄 SkillSwap</header>
+
+<div class="container">
+
+  <!-- Profile -->
+  <div class="glass">
+    <h3>Your Profile</h3>
+    <input type="text" id="username" placeholder="Enter your name">
+  </div>
+
+  <!-- Add Skill -->
+  <div class="glass">
+    <h3>Add Your Skill</h3>
+    <input type="text" id="skillInput" placeholder="e.g. Python">
+
+    <select id="level">
+      <option>Beginner</option>
+      <option>Intermediate</option>
+      <option>Expert</option>
+    </select>
+
+    <br>
+    <button onclick="addSkill()">Add Skill</button>
+  </div>
+
+  <!-- Skill List -->
+  <div class="glass">
+    <h3>Available Skills</h3>
+    <div id="skillList"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+</div>
+
+<script>
+let skills = [];
+
+/* Add Skill */
+function addSkill() {
+  let input = document.getElementById("skillInput");
+  let level = document.getElementById("level").value;
+  let username = document.getElementById("username").value || "Anonymous";
+
+  if (input.value.trim() !== "") {
+    skills.push({
+      name: input.value,
+      level: level,
+      user: username
+    });
+    renderSkills();
+    input.value = "";
+  }
+}
+
+/* Render Skills */
+function renderSkills() {
+  let list = document.getElementById("skillList");
+  list.innerHTML = "";
+
+  skills.forEach((skill, index) => {
+    list.innerHTML += `
+      <div class="card">
+        <div>
+          <b>${skill.name}</b><br>
+          <small>${skill.level} • by ${skill.user}</small>
+        </div>
+        <div>
+          <button onclick="requestSkill('${skill.name}')">Request</button>
+          <button class="delete-btn" onclick="deleteSkill(${index})">X</button>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("stats").innerText =
+    "Total Skills: " + skills.length;
+}
+
+/* Request Skill */
+function requestSkill(skill) {
+  let toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerText = "✅ Request sent for " + skill;
+
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 2000);
+}
+
+/* Delete Skill */
+function deleteSkill(index) {
+  skills.splice(index, 1);
+  renderSkills();
+}
+
+/* Enter key support */
+document.getElementById("skillInput").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    addSkill();
+  }
+});
+</script>
+
+</body>
+</html>
